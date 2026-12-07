@@ -1,0 +1,18 @@
+{
+  "name": "zotero-reading-tabs",
+  "version": "0.1.5",
+  "private": true,
+  "description": "Custom Zotero 7–10 plugin adding attractive All, Not read, Reading, and Read tabs above your item list.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "fflate": "^0.8.2",
+    "typescript": "^5.8.0"
+  }
+}

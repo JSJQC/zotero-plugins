@@ -1,0 +1,19 @@
+{
+  "manifest_version": 2,
+  "name": "Reading Tabs",
+  "version": "0.1.0",
+  "description": "Attractive All, Not read, Reading, and Read tabs above your Zotero item list.",
+  "author": "Custom Zotero Plugin",
+  "icons": {
+    "48": "chrome/content/icons/icon.svg",
+    "96": "chrome/content/icons/icon.svg"
+  },
+  "applications": {
+    "zotero": {
+      "id": "reading-tabs@zotero.local",
+      "update_url": "https://example.invalid/zotero-reading-tabs/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.*"
+    }
+  }
+}

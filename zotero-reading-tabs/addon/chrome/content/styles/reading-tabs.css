@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Zotero Reading Tabs — Notion / Linear Soft-Tinted Pill Style
+   Supports Zotero 7 & 8 Light and Dark color schemes automatically.
+   ========================================================================== */
+
+:root {
+  --zrt-bar-bg: var(--material-toolbar, transparent);
+  --zrt-bar-border: var(--fill-quinary, rgba(15, 23, 42, 0.09));
+  --zrt-text-muted: #52525b;
+  --zrt-text-hover: #18181b;
+  --zrt-hover-bg: rgba(15, 23, 42, 0.055);
+  --zrt-count-bg: rgba(15, 23, 42, 0.065);
+  --zrt-count-text: #64748b;
+
+  /* All */
+  --zrt-all-fg: #1e293b;
+  --zrt-all-bg: rgba(15, 23, 42, 0.085);
+  --zrt-all-border: rgba(15, 23, 42, 0.16);
+  --zrt-all-icon: #475569;
+
+  /* Not read (Slate) */
+  --zrt-not-read-fg: #334155;
+  --zrt-not-read-bg: rgba(100, 116, 139, 0.13);
+  --zrt-not-read-border: rgba(100, 116, 139, 0.28);
+  --zrt-not-read-dot: #64748b;
+
+  /* Reading (Amber) */
+  --zrt-reading-fg: #b45309;
+  --zrt-reading-bg: rgba(245, 158, 11, 0.15);
+  --zrt-reading-border: rgba(245, 158, 11, 0.34);
+  --zrt-reading-dot: #f59e0b;
+
+  /* Read (Emerald) */
+  --zrt-read-fg: #047857;
+  --zrt-read-bg: rgba(16, 185, 129, 0.15);
+  --zrt-read-border: rgba(16, 185, 129, 0.34);
+  --zrt-read-dot: #10b981;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zrt-bar-border: var(--fill-quinary, rgba(255, 255, 255, 0.09));
+    --zrt-text-muted: #a1a1aa;
+    --zrt-text-hover: #f4f4f5;
+    --zrt-hover-bg: rgba(255, 255, 255, 0.075);
+    --zrt-count-bg: rgba(255, 255, 255, 0.09);
+    --zrt-count-text: #a1a1aa;
+
+    --zrt-all-fg: #f8fafc;
+    --zrt-all-bg: rgba(255, 255, 255, 0.12);
+    --zrt-all-border: rgba(255, 255, 255, 0.22);
+    --zrt-all-icon: #cbd5e1;
+
+    --zrt-not-read-fg: #cbd5e1;
+    --zrt-not-read-bg: rgba(148, 163, 184, 0.18);
+    --zrt-not-read-border: rgba(148, 163, 184, 0.34);
+    --zrt-not-read-dot: #94a3b8;
+
+    --zrt-reading-fg: #fbbf24;
+    --zrt-reading-bg: rgba(245, 158, 11, 0.19);
+    --zrt-reading-border: rgba(245, 158, 11, 0.38);
+    --zrt-reading-dot: #fbbf24;
+
+    --zrt-read-fg: #34d399;
+    --zrt-read-bg: rgba(16, 185, 129, 0.19);
+    --zrt-read-border: rgba(16, 185, 129, 0.38);
+    --zrt-read-dot: #34d399;
+  }
+}
+
+:root[data-color-scheme="dark"] {
+  --zrt-bar-border: var(--fill-quinary, rgba(255, 255, 255, 0.09));
+  --zrt-text-muted: #a1a1aa;
+  --zrt-text-hover: #f4f4f5;
+  --zrt-hover-bg: rgba(255, 255, 255, 0.075);
+  --zrt-count-bg: rgba(255, 255, 255, 0.09);
+  --zrt-count-text: #a1a1aa;
+
+  --zrt-all-fg: #f8fafc;
+  --zrt-all-bg: rgba(255, 255, 255, 0.12);
+  --zrt-all-border: rgba(255, 255, 255, 0.22);
+  --zrt-all-icon: #cbd5e1;
+
+  --zrt-not-read-fg: #cbd5e1;
+  --zrt-not-read-bg: rgba(148, 163, 184, 0.18);
+  --zrt-not-read-border: rgba(148, 163, 184, 0.34);
+  --zrt-not-read-dot: #94a3b8;
+
+  --zrt-reading-fg: #fbbf24;
+  --zrt-reading-bg: rgba(245, 158, 11, 0.19);
+  --zrt-reading-border: rgba(245, 158, 11, 0.38);
+  --zrt-reading-dot: #fbbf24;
+
+  --zrt-read-fg: #34d399;
+  --zrt-read-bg: rgba(16, 185, 129, 0.19);
+  --zrt-read-border: rgba(16, 185, 129, 0.38);
+  --zrt-read-dot: #34d399;
+}
+
+/* ---------- Tab Bar Container ---------- */
+
+#zrt-tab-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+  background: var(--zrt-bar-bg);
+  border-bottom: 1px solid var(--zrt-bar-border);
+  user-select: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+#zrt-tab-bar[hidden] {
+  display: none !important;
+}
+
+/* ---------- Pill Tabs ---------- */
+
+.zrt-tab {
+  appearance: none;
+  -moz-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 9px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--zrt-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.zrt-tab:hover {
+  background: var(--zrt-hover-bg);
+  color: var(--zrt-text-hover);
+}
+
+.zrt-tab:focus-visible {
+  outline: 2px solid var(--accent-blue, #3b82f6);
+  outline-offset: 1px;
+}
+
+.zrt-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.zrt-tab[data-tab="all"] .zrt-tab-icon {
+  color: var(--zrt-all-icon);
+}
+
+.zrt-tab[data-tab="not-read"] .zrt-tab-icon {
+  color: var(--zrt-not-read-dot);
+}
+
+.zrt-tab[data-tab="reading"] .zrt-tab-icon {
+  color: var(--zrt-reading-dot);
+}
+
+.zrt-tab[data-tab="read"] .zrt-tab-icon {
+  color: var(--zrt-read-dot);
+}
+
+.zrt-tab-label {
+  white-space: nowrap;
+}
+
+.zrt-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--zrt-count-bg);
+  color: var(--zrt-count-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+/* Active Pill States */
+
+.zrt-tab[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.zrt-tab[aria-selected="true"] .zrt-tab-icon {
+  opacity: 1;
+}
+
+.zrt-tab[data-tab="all"][aria-selected="true"] {
+  color: var(--zrt-all-fg);
+  background: var(--zrt-all-bg);
+  border-color: var(--zrt-all-border);
+}
+
+.zrt-tab[data-tab="all"][aria-selected="true"] .zrt-tab-count {
+  color: var(--zrt-all-fg);
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.zrt-tab[data-tab="not-read"][aria-selected="true"] {
+  color: var(--zrt-not-read-fg);
+  background: var(--zrt-not-read-bg);
+  border-color: var(--zrt-not-read-border);
+}
+
+.zrt-tab[data-tab="not-read"][aria-selected="true"] .zrt-tab-count {
+  color: var(--zrt-not-read-fg);
+  background: rgba(100, 116, 139, 0.18);
+}
+
+.zrt-tab[data-tab="reading"][aria-selected="true"] {
+  color: var(--zrt-reading-fg);
+  background: var(--zrt-reading-bg);
+  border-color: var(--zrt-reading-border);
+}
+
+.zrt-tab[data-tab="reading"][aria-selected="true"] .zrt-tab-count {
+  color: var(--zrt-reading-fg);
+  background: rgba(245, 158, 11, 0.22);
+}
+
+.zrt-tab[data-tab="read"][aria-selected="true"] {
+  color: var(--zrt-read-fg);
+  background: var(--zrt-read-bg);
+  border-color: var(--zrt-read-border);
+}
+
+.zrt-tab[data-tab="read"][aria-selected="true"] .zrt-tab-count {
+  color: var(--zrt-read-fg);
+  background: rgba(16, 185, 129, 0.22);
+}
+
+/* ---------- Item List Status Badge Column ---------- */
+
+.zrt-status-cell {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.zrt-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1.5px 8px 1.5px 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 100ms ease,
+    filter 120ms ease,
+    border-color 120ms ease;
+}
+
+.zrt-status-pill:hover {
+  filter: brightness(0.96);
+}
+
+.zrt-status-pill:active {
+  transform: scale(0.96);
+}
+
+.zrt-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.zrt-status-pill[data-status="not-read"] {
+  color: var(--zrt-not-read-fg);
+  background: var(--zrt-not-read-bg);
+  border-color: var(--zrt-not-read-border);
+}
+
+.zrt-status-pill[data-status="not-read"] .zrt-status-dot {
+  background: var(--zrt-not-read-dot);
+}
+
+.zrt-status-pill[data-status="reading"] {
+  color: var(--zrt-reading-fg);
+  background: var(--zrt-reading-bg);
+  border-color: var(--zrt-reading-border);
+}
+
+.zrt-status-pill[data-status="reading"] .zrt-status-dot {
+  background: var(--zrt-reading-dot);
+}
+
+.zrt-status-pill[data-status="read"] {
+  color: var(--zrt-read-fg);
+  background: var(--zrt-read-bg);
+  border-color: var(--zrt-read-border);
+}
+
+.zrt-status-pill[data-status="read"] .zrt-status-dot {
+  background: var(--zrt-read-dot);
+}
+
+/* Keep badges legible when the Zotero virtualized row is highlighted/selected */
+.row.selected .zrt-status-pill,
+.row[aria-selected="true"] .zrt-status-pill {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+}
