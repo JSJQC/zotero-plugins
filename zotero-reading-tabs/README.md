@@ -4,12 +4,13 @@ A custom Zotero 7–10 plugin that adds an attractive, Notion/Linear-style soft-
 
 ## Features
 
-- **Styled Pill Tab Bar**: Soft-tinted tabs (`All`, `Not read`, `Reading`, `Read`) with inline SVG icons, live tabular count badges, keyboard arrow navigation, and automatic Zotero Light & Dark mode support.
+- **Styled Pill Tab Bar & Progress Indicator**: Soft-tinted tabs (`All`, `Not read`, `Reading`, `Read`) with inline SVG icons, live tabular count badges, a two-segment collection reading progress bar (`% read` + breakdown tooltip), keyboard arrow navigation, and automatic Zotero Light & Dark mode support.
 - **Sticky Collection Filtering**: Counts and filtering dynamically scope to whichever Library, Collection, Saved Search, or Unfiled view is selected—keeping your active status tab sticky when jumping between collections, and automatically hiding the bar in Trash / RSS Feeds / Duplicates.
 - **Zero-Clutter Syncing (`Extra` Field)**: Stores `Read_Status: Reading` / `Read_Status: Read` in each paper's `Extra` field (omitting the line for `Not read`), so statuses sync natively via Zotero Sync without cluttering your Tags pane and remain compatible with *Zotero Reading List*.
 - **Strictly Manual Status Controls**:
   - **Clickable Status Column**: Styled badge pill right inside the item list—click any paper's pill to cycle `Not read → Reading → Read → Not read`, or click the column header to sort.
   - **Bulk Right-Click Context Menu**: Select one or more papers → right-click → **Reading Status** → choose **Not read**, **Reading**, or **Read**.
+  - **PDF Reader Toolbar Pill**: Compact click-to-cycle status pill right inside Zotero's built-in PDF/EPUB Reader toolbar, live-synced in both directions with the Library view.
 
 ## Commands
 

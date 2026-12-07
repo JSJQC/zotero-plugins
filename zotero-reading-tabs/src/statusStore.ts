@@ -1,4 +1,4 @@
-import type { ReadingStatus, StatusCounts, TabKey } from "./types.ts";
+import type { ReadingProgress, ReadingStatus, StatusCounts, TabKey } from "./types.ts";
 
 export const EXTRA_STATUS_KEY = "Read_Status";
 
@@ -168,4 +168,37 @@ export function computeStatusCounts(
   }
 
   return counts;
+}
+
+/**
+ * Computes two-segment reading progress percentages and tooltip breakdown
+ * for the currently scoped collection or library.
+ */
+export function computeReadingProgress(counts: StatusCounts): ReadingProgress {
+  const total = Math.max(0, counts.all);
+  if (total === 0) {
+    return {
+      readPercent: 0,
+      readingPercent: 0,
+      displayPercent: 0,
+      total: 0,
+      tooltip: "",
+    };
+  }
+
+  const readPercent = Math.min(100, Math.max(0, (counts.read / total) * 100));
+  const readingPercent = Math.min(
+    100 - readPercent,
+    Math.max(0, (counts.reading / total) * 100),
+  );
+  const displayPercent = Math.round(readPercent);
+  const tooltip = `${counts.read} read · ${counts.reading} reading · ${counts["not-read"]} not read`;
+
+  return {
+    readPercent,
+    readingPercent,
+    displayPercent,
+    total,
+    tooltip,
+  };
 }

@@ -10,7 +10,7 @@ Right above your Zotero item list, you'll see four soft-tinted pill tabs:
 - **Read** *(emerald)* — Finished papers
 
 ### Helpful Tab Behaviors
-- **Live Collection Counts**: Badge numbers count regular items (journal articles, books, conference papers, etc.) in your current Library, Collection, Saved Search, or Unfiled view—excluding child PDF attachments and standalone notes.
+- **Live Collection Counts & Progress Bar**: Badge numbers count regular items (journal articles, books, conference papers, etc.) in your current Library, Collection, Saved Search, or Unfiled view—excluding child PDF attachments and standalone notes. On the right end of the bar, a subtle two-segment progress bar (**emerald** for *Read*, **amber** for *Reading*) and `% read` label show how far through the current folder you are (hover for the exact breakdown).
 - **Sticky Across Folders**: If you click **Reading** and then click through different Collections in the left sidebar, the **Reading** tab stays active so you can quickly check active papers per project.
 - **Zotero 10 Multi-Collection Support**: Hold `Ctrl` (Windows/Linux) or `Cmd` (macOS) to select multiple collections at once—counts automatically reflect the deduplicated union across all selected folders.
 - **Auto-Hide in Special Views**: The tab bar hides automatically in **Trash**, **RSS Feeds**, and **Duplicate Items**.
@@ -32,6 +32,9 @@ All status updates are **strictly manual** (opening a PDF never changes your sta
 1. Select one or more papers (`Ctrl`-click or `Shift`-click).
 2. **Right-click** → **Reading Status** → choose **Not read**, **Reading**, or **Read**.
 3. A checkmark indicates when all currently selected papers share that status.
+
+### Option C: Inside the PDF Reader Toolbar
+When reading a paper in Zotero's built-in PDF/EPUB Reader tab, a compact colored status pill appears in the reader toolbar. Click it anytime to cycle `Not read → Reading → Read → Not read` without leaving the paper—your Library tabs, counts, and progress bar stay synced automatically in both directions.
 
 ---
 

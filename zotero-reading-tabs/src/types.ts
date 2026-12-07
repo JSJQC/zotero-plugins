@@ -9,6 +9,14 @@ export interface StatusCounts {
   read: number;
 }
 
+export interface ReadingProgress {
+  readPercent: number;
+  readingPercent: number;
+  displayPercent: number;
+  total: number;
+  tooltip: string;
+}
+
 export interface TabDefinition {
   key: TabKey;
   label: string;
@@ -45,6 +53,8 @@ export interface ZoteroItem {
   libraryID: number;
   deleted?: boolean;
   inPublications?: boolean;
+  parentID?: number | false;
+  parentItem?: ZoteroItem | false;
   isRegularItem(): boolean;
   getField(field: string, unformatted?: boolean, includeBaseMapped?: boolean): string;
   setField(field: string, value: string): void;
@@ -163,6 +173,18 @@ export interface ZoteroMenuRegistration {
   menus: ZoteroMenuItemConfig[];
 }
 
+export interface ZoteroReaderInstance {
+  itemID?: number;
+  tabID?: string;
+}
+
+export interface ZoteroReaderToolbarEvent {
+  reader?: ZoteroReaderInstance;
+  doc: Document;
+  append?: (node: Node) => void;
+  target?: HTMLElement;
+}
+
 export interface ZoteroGlobal {
   debug(msg: string): void;
   logError(err: unknown): void;
@@ -205,6 +227,17 @@ export interface ZoteroGlobal {
   MenuManager?: {
     registerMenu(options: ZoteroMenuRegistration): string | false;
     unregisterMenu(menuID: string): void;
+  };
+  Reader?: {
+    registerEventListener(
+      type: "renderToolbar",
+      handler: (event: ZoteroReaderToolbarEvent) => void,
+      pluginID: string,
+    ): void;
+    unregisterEventListener?(
+      type: "renderToolbar",
+      handler: (event: ZoteroReaderToolbarEvent) => void,
+    ): void;
   };
   getActiveZoteroPane(): ZoteroPane | null;
   getMainWindows(): ZoteroWindow[];

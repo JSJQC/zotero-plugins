@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  computeReadingProgress,
   computeStatusCounts,
   cycleReadingStatus,
   getStatusSortKey,
@@ -115,5 +116,35 @@ describe("computeStatusCounts & matchesTab", () => {
     assert.equal(matchesTab("reading", "reading"), true);
     assert.equal(matchesTab("reading", "read"), false);
     assert.equal(matchesTab("read", "reading"), false);
+  });
+});
+
+describe("computeReadingProgress", () => {
+  it("handles empty collections cleanly", () => {
+    const progress = computeReadingProgress({ all: 0, "not-read": 0, reading: 0, read: 0 });
+    assert.deepEqual(progress, {
+      readPercent: 0,
+      readingPercent: 0,
+      displayPercent: 0,
+      total: 0,
+      tooltip: "",
+    });
+  });
+
+  it("computes two-segment percentages, rounded display label, and breakdown tooltip", () => {
+    const progress = computeReadingProgress({ all: 12, "not-read": 5, reading: 2, read: 5 });
+    assert.equal(progress.displayPercent, 42);
+    assert.ok(Math.abs(progress.readPercent - (5 / 12) * 100) < 0.001);
+    assert.ok(Math.abs(progress.readingPercent - (2 / 12) * 100) < 0.001);
+    assert.equal(progress.total, 12);
+    assert.equal(progress.tooltip, "5 read · 2 reading · 5 not read");
+  });
+
+  it("handles 100% completed collections without overflowing", () => {
+    const progress = computeReadingProgress({ all: 8, "not-read": 0, reading: 0, read: 8 });
+    assert.equal(progress.readPercent, 100);
+    assert.equal(progress.readingPercent, 0);
+    assert.equal(progress.displayPercent, 100);
+    assert.equal(progress.tooltip, "8 read · 0 reading · 0 not read");
   });
 });

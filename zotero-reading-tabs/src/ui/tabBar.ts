@@ -1,3 +1,4 @@
+import { computeReadingProgress } from "../statusStore.ts";
 import { TAB_BAR_ID, TAB_DEFINITIONS } from "../types.ts";
 import type { StatusCounts, TabKey, ZoteroWindow } from "../types.ts";
 
@@ -68,6 +69,10 @@ export class ReadingTabBar {
   private container: HTMLElement | null = null;
   private buttons = new Map<TabKey, HTMLButtonElement>();
   private countBadges = new Map<TabKey, HTMLElement>();
+  private progressEl: HTMLElement | null = null;
+  private progressReadFill: HTMLElement | null = null;
+  private progressReadingFill: HTMLElement | null = null;
+  private progressLabel: HTMLElement | null = null;
   private mountTimer: number | null = null;
   private activeTab: TabKey = "all";
   private counts: StatusCounts = { all: 0, "not-read": 0, reading: 0, read: 0 };
@@ -152,6 +157,10 @@ export class ReadingTabBar {
 
     this.buttons.clear();
     this.countBadges.clear();
+    this.progressEl = null;
+    this.progressReadFill = null;
+    this.progressReadingFill = null;
+    this.progressLabel = null;
 
     for (const def of TAB_DEFINITIONS) {
       const btn = doc.createElementNS(XHTML_NS, "button") as HTMLButtonElement;
@@ -192,6 +201,37 @@ export class ReadingTabBar {
       this.buttons.set(def.key, btn);
       this.countBadges.set(def.key, countEl);
     }
+
+    // Subtle right-aligned two-segment collection reading progress indicator
+    const progressEl = doc.createElementNS(XHTML_NS, "div") as HTMLElement;
+    progressEl.className = "zrt-progress";
+    progressEl.hidden = true;
+
+    const track = doc.createElementNS(XHTML_NS, "div") as HTMLElement;
+    track.className = "zrt-progress-track";
+    track.setAttribute("aria-hidden", "true");
+
+    const readFill = doc.createElementNS(XHTML_NS, "span") as HTMLElement;
+    readFill.className = "zrt-progress-fill-read";
+
+    const readingFill = doc.createElementNS(XHTML_NS, "span") as HTMLElement;
+    readingFill.className = "zrt-progress-fill-reading";
+
+    track.appendChild(readFill);
+    track.appendChild(readingFill);
+
+    const progressLabel = doc.createElementNS(XHTML_NS, "span") as HTMLElement;
+    progressLabel.className = "zrt-progress-label";
+    progressLabel.textContent = "0% read";
+
+    progressEl.appendChild(track);
+    progressEl.appendChild(progressLabel);
+    bar.appendChild(progressEl);
+
+    this.progressEl = progressEl;
+    this.progressReadFill = readFill;
+    this.progressReadingFill = readingFill;
+    this.progressLabel = progressLabel;
 
     this.container = bar;
   }
@@ -253,6 +293,23 @@ export class ReadingTabBar {
     for (const [key, badge] of this.countBadges) {
       badge.textContent = String(this.counts[key]);
     }
+
+    if (!this.progressEl || !this.progressReadFill || !this.progressReadingFill || !this.progressLabel) {
+      return;
+    }
+
+    const progress = computeReadingProgress(this.counts);
+    if (progress.total === 0) {
+      this.progressEl.hidden = true;
+      return;
+    }
+
+    this.progressEl.hidden = false;
+    this.progressEl.title = progress.tooltip;
+    this.progressEl.setAttribute("aria-label", `${progress.displayPercent}% read (${progress.tooltip})`);
+    this.progressReadFill.style.width = `${progress.readPercent.toFixed(2)}%`;
+    this.progressReadingFill.style.width = `${progress.readingPercent.toFixed(2)}%`;
+    this.progressLabel.textContent = `${progress.displayPercent}% read`;
   }
 
   private syncVisibility(): void {
@@ -274,5 +331,9 @@ export class ReadingTabBar {
     }
     this.buttons.clear();
     this.countBadges.clear();
+    this.progressEl = null;
+    this.progressReadFill = null;
+    this.progressReadingFill = null;
+    this.progressLabel = null;
   }
 }

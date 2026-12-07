@@ -6,6 +6,7 @@ import type {
   ZoteroWindow,
 } from "./types.ts";
 import { ContextMenuController } from "./ui/contextMenu.ts";
+import { ReaderToolbarController } from "./ui/readerToolbar.ts";
 import { StatusColumnController } from "./ui/statusColumn.ts";
 
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
@@ -17,11 +18,13 @@ export class ReadingTabsPlugin {
   private windowControllers = new Map<ZoteroWindow, WindowReadingTabsController>();
   private readonly statusColumn: StatusColumnController;
   private readonly contextMenu: ContextMenuController;
+  private readonly readerToolbar: ReaderToolbarController;
 
   constructor() {
     const notifyAllWindows = () => this.refreshAllWindows(true);
     this.statusColumn = new StatusColumnController(notifyAllWindows);
     this.contextMenu = new ContextMenuController(notifyAllWindows);
+    this.readerToolbar = new ReaderToolbarController(notifyAllWindows);
   }
 
   public async startup(data: BootstrapData): Promise<void> {
@@ -30,16 +33,18 @@ export class ReadingTabsPlugin {
     // 1. Register chrome content + Fluent locale paths dynamically (Zotero 7 & 8)
     this.registerChrome(data.rootURI);
 
-    // 2. Register global Status column and right-click Reading Status submenu
+    // 2. Register global Status column, right-click submenu, and PDF Reader toolbar pill
     await this.statusColumn.register();
     this.contextMenu.registerGlobal();
+    this.readerToolbar.register();
 
-    // 3. Observe Zotero item & collection changes to keep tab counts and filters live
+    // 3. Observe Zotero item & collection changes to keep tab counts, filters, and reader pills live
     this.notifierID = Zotero.Notifier.registerObserver(
       {
-        notify: (event, type) => {
+        notify: (event, type, ids) => {
           if (type === "item" && (event === "add" || event === "modify" || event === "delete" || event === "trash" || event === "refresh")) {
             this.refreshAllWindows(true);
+            this.readerToolbar.syncItems(ids);
           } else if (type === "collection-item" || type === "collection") {
             this.refreshAllWindows(false);
           }
@@ -101,6 +106,7 @@ export class ReadingTabsPlugin {
       }
     }
 
+    this.readerToolbar.unregister();
     this.contextMenu.unregisterGlobal();
     await this.statusColumn.unregister();
 
