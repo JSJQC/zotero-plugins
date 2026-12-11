@@ -10,10 +10,12 @@ import { ReaderToolbarController } from "./ui/readerToolbar.ts";
 import { StatusColumnController } from "./ui/statusColumn.ts";
 
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
+const L10N_SOURCE_NAME = "zotero-reading-tabs";
 
 export class ReadingTabsPlugin {
   private rootURI = "";
   private chromeHandle: ChromeRegistrationHandle | null = null;
+  private l10nRegistered = false;
   private notifierID: string | null = null;
   private windowControllers = new Map<ZoteroWindow, WindowReadingTabsController>();
   private readonly statusColumn: StatusColumnController;
@@ -30,15 +32,26 @@ export class ReadingTabsPlugin {
   public async startup(data: BootstrapData): Promise<void> {
     this.rootURI = data.rootURI;
 
-    // 1. Register chrome content + Fluent locale paths dynamically (Zotero 7 & 8)
+    // 1. Register chrome content + Fluent L10n source dynamically (Zotero 7–10)
     this.registerChrome(data.rootURI);
+    const windows = Zotero.getMainWindows?.() ?? [];
+    this.registerL10nSource(data.rootURI, windows[0]);
 
-    // 2. Register global Status column, right-click submenu, and PDF Reader toolbar pill
+    // 2. Inject FTL into any open windows before registering menus
+    for (const win of windows) {
+      try {
+        win.MozXULElement?.insertFTLIfNeeded(FTL_FILENAME);
+      } catch (err) {
+        Zotero.logError(err);
+      }
+    }
+
+    // 3. Register global Status column, right-click submenu, and PDF Reader toolbar pill
     await this.statusColumn.register();
     this.contextMenu.registerGlobal();
     this.readerToolbar.register();
 
-    // 3. Observe Zotero item & collection changes to keep tab counts, filters, and reader pills live
+    // 4. Observe Zotero item & collection changes to keep tab counts, filters, and reader pills live
     this.notifierID = Zotero.Notifier.registerObserver(
       {
         notify: (event, type, ids) => {
@@ -54,8 +67,7 @@ export class ReadingTabsPlugin {
       "zotero-reading-tabs",
     );
 
-    // 4. Mount into any already-open main windows
-    const windows = Zotero.getMainWindows?.() ?? [];
+    // 5. Mount into any already-open main windows
     for (const win of windows) {
       this.onMainWindowLoad(win);
     }
@@ -64,6 +76,10 @@ export class ReadingTabsPlugin {
   public onMainWindowLoad(win: ZoteroWindow): void {
     if (!win || this.windowControllers.has(win)) {
       return;
+    }
+
+    if (!this.l10nRegistered && this.rootURI) {
+      this.registerL10nSource(this.rootURI, win);
     }
 
     try {
@@ -109,6 +125,7 @@ export class ReadingTabsPlugin {
     this.readerToolbar.unregister();
     this.contextMenu.unregisterGlobal();
     await this.statusColumn.unregister();
+    this.unregisterL10nSource();
 
     if (this.chromeHandle) {
       try {
@@ -153,11 +170,67 @@ export class ReadingTabsPlugin {
     }
   }
 
+  private registerL10nSource(rootURI: string, win?: ZoteroWindow): void {
+    if (this.l10nRegistered) {
+      return;
+    }
+
+    try {
+      const registry = win?.L10nRegistry ?? globalThis.L10nRegistry;
+      const FileSource = win?.L10nFileSource ?? globalThis.L10nFileSource;
+      if (!registry || !FileSource) {
+        return;
+      }
+
+      const instance = registry.getInstance();
+      try {
+        instance.removeSources([L10N_SOURCE_NAME]);
+      } catch {
+        // Ignore if not previously registered
+      }
+
+      const source = new FileSource(
+        L10N_SOURCE_NAME,
+        "app",
+        ["en-US"],
+        `${rootURI}locale/{locale}/`,
+      );
+      instance.registerSources([source]);
+      this.l10nRegistered = true;
+    } catch (err) {
+      Zotero.logError(err);
+    }
+  }
+
+  private unregisterL10nSource(): void {
+    if (!this.l10nRegistered) {
+      return;
+    }
+
+    try {
+      const win = Zotero.getMainWindows?.()?.[0];
+      const registry = win?.L10nRegistry ?? globalThis.L10nRegistry;
+      registry?.getInstance().removeSources([L10N_SOURCE_NAME]);
+    } catch (err) {
+      Zotero.logError(err);
+    } finally {
+      this.l10nRegistered = false;
+    }
+  }
+
   private injectStylesheet(win: ZoteroWindow): void {
     const doc = win.document;
     const existing = doc.getElementById(STYLESHEET_ID);
     if (existing) {
       existing.remove();
+    }
+
+    if (typeof __ZRT_STYLES_CSS__ === "string" && __ZRT_STYLES_CSS__.length > 0) {
+      const style = doc.createElementNS(XHTML_NS, "style") as HTMLStyleElement;
+      style.id = STYLESHEET_ID;
+      style.textContent = __ZRT_STYLES_CSS__;
+      (doc.head ?? doc.documentElement)?.appendChild(style);
+      return;
     }
 
     const link = doc.createElementNS(XHTML_NS, "link") as HTMLLinkElement;

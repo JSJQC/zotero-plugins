@@ -1,13 +1,28 @@
 import { computeStatusCounts } from "./statusStore.ts";
-import type { StatusCounts, TabKey, ZoteroItemsView, ZoteroWindow } from "./types.ts";
+import type {
+  QuickSearchMode,
+  QuickSearchQuery,
+  StatusCounts,
+  TabKey,
+  ZoteroItemsView,
+  ZoteroWindow,
+} from "./types.ts";
 import { ReadingTabBar } from "./ui/tabBar.ts";
 import { buildStatusSearch, getScopedRegularItems } from "./zoteroData.ts";
+
+type QuickSearchElement = HTMLElement & {
+  value?: string;
+  mode?: string;
+  searchTextbox?: HTMLInputElement & { value?: string };
+};
 
 const EMPTY_COUNTS: StatusCounts = {
   all: 0,
   "not-read": 0,
+  "to-read": 0,
   reading: 0,
   read: 0,
+  textbooks: 0,
 };
 
 /**
@@ -23,7 +38,9 @@ export class WindowReadingTabsController {
   private activeTab: TabKey = "all";
   private destroyed = false;
   private refreshTimer: number | null = null;
+  private searchTimer: number | null = null;
   private initRetryTimer: number | null = null;
+  private quickSearchAttached = false;
   private pendingReapply = false;
   private lastItemsView: ZoteroItemsView | null = null;
   private cleanupListeners: Array<() => void> = [];
@@ -41,6 +58,7 @@ export class WindowReadingTabsController {
         return;
       }
       this.attachCollectionListeners();
+      this.attachQuickSearchListeners();
       this.scheduleRefresh(true, 100);
     });
   }
@@ -129,10 +147,15 @@ export class WindowReadingTabsController {
       this.win.clearTimeout(this.refreshTimer);
       this.refreshTimer = null;
     }
+    if (this.searchTimer !== null) {
+      this.win.clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+    }
     if (this.initRetryTimer !== null) {
       this.win.clearTimeout(this.initRetryTimer);
       this.initRetryTimer = null;
     }
+    this.quickSearchAttached = false;
 
     for (const cleanup of this.cleanupListeners) {
       try {
@@ -194,6 +217,120 @@ export class WindowReadingTabsController {
     }
   }
 
+  private attachQuickSearchListeners(attempt = 0): void {
+    if (this.destroyed || this.quickSearchAttached) {
+      return;
+    }
+
+    const searchEl = this.getQuickSearchElement();
+    if (!searchEl) {
+      if (attempt < 30) {
+        this.win.setTimeout(() => {
+          this.attachQuickSearchListeners(attempt + 1);
+        }, 150);
+      }
+      return;
+    }
+
+    this.quickSearchAttached = true;
+
+    const scheduleFilterOnly = (delayMs: number) => {
+      if (this.destroyed || this.activeTab === "all") {
+        return;
+      }
+      if (this.searchTimer !== null) {
+        this.win.clearTimeout(this.searchTimer);
+      }
+      this.searchTimer = this.win.setTimeout(() => {
+        this.searchTimer = null;
+        void this.applyActiveFilter();
+      }, delayMs);
+    };
+
+    const onInput = () => {
+      const raw = this.getQuickSearchRawText();
+      // Respect Zotero's leading-quote deferred search mode until Enter/command
+      if (raw.trimStart().startsWith('"')) {
+        return;
+      }
+      scheduleFilterOnly(150);
+    };
+
+    const onCommandOrChange = () => {
+      scheduleFilterOnly(30);
+    };
+
+    const onKeyUp = (event: Event) => {
+      const key = (event as KeyboardEvent).key;
+      if (key === "Enter" || key === "Escape") {
+        scheduleFilterOnly(30);
+      }
+    };
+
+    const targets: EventTarget[] = [searchEl];
+    const innerInput = searchEl.searchTextbox ?? searchEl.querySelector("input");
+    if (innerInput && innerInput !== searchEl) {
+      targets.push(innerInput);
+    }
+
+    for (const target of targets) {
+      target.addEventListener("input", onInput);
+      target.addEventListener("command", onCommandOrChange);
+      target.addEventListener("change", onCommandOrChange);
+      target.addEventListener("keyup", onKeyUp);
+      this.cleanupListeners.push(() => {
+        target.removeEventListener("input", onInput);
+        target.removeEventListener("command", onCommandOrChange);
+        target.removeEventListener("change", onCommandOrChange);
+        target.removeEventListener("keyup", onKeyUp);
+      });
+    }
+  }
+
+  private getQuickSearchElement(): QuickSearchElement | null {
+    return this.win.document.getElementById("zotero-tb-search") as QuickSearchElement | null;
+  }
+
+  private getQuickSearchRawText(): string {
+    const searchEl = this.getQuickSearchElement();
+    if (!searchEl) {
+      return "";
+    }
+    const direct = typeof searchEl.value === "string" ? searchEl.value : "";
+    if (direct) {
+      return direct;
+    }
+    if (typeof searchEl.searchTextbox?.value === "string" && searchEl.searchTextbox.value) {
+      return searchEl.searchTextbox.value;
+    }
+    return searchEl.querySelector("input")?.value ?? "";
+  }
+
+  private getActiveQuickSearch(): QuickSearchQuery | null {
+    const text = this.getQuickSearchRawText().trim();
+    if (!text) {
+      return null;
+    }
+
+    const searchEl = this.getQuickSearchElement();
+    let rawMode: unknown;
+    try {
+      rawMode = Zotero.Prefs.get("quickSearchMode");
+    } catch {
+      rawMode = undefined;
+    }
+    if (typeof rawMode !== "string" || !rawMode) {
+      rawMode = searchEl?.mode ?? searchEl?.getAttribute("mode");
+    }
+
+    const mode: QuickSearchMode =
+      rawMode === "titleCreatorYear" || rawMode === "everything" || rawMode === "fields"
+        ? rawMode
+        : "fields";
+
+    return { text, mode };
+  }
+
   private async applyActiveFilter(): Promise<void> {
     const pane = this.win.ZoteroPane ?? Zotero.getActiveZoteroPane();
     const itemsView = pane?.itemsView;
@@ -215,7 +352,8 @@ export class WindowReadingTabsController {
       }
 
       const libraryID = pane.getSelectedLibraryID();
-      const search = buildStatusSearch(this.activeTab, libraryID);
+      const quickSearch = this.getActiveQuickSearch();
+      const search = buildStatusSearch(this.activeTab, libraryID, quickSearch);
 
       if (typeof itemsView.setFilter === "function") {
         await itemsView.setFilter(ZOTERO_FILTER_TYPE, search);

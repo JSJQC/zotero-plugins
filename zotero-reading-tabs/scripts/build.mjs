@@ -65,6 +65,9 @@ async function main() {
     "",
   ].join("\n");
 
+  const stylesPath = path.join(addonDir, "chrome", "content", "styles", "reading-tabs.css");
+  const stylesCss = fs.readFileSync(stylesPath, "utf8");
+
   await esbuild.build({
     entryPoints: [path.join(rootDir, "src", "bootstrap.ts")],
     bundle: true,
@@ -73,6 +76,9 @@ async function main() {
     platform: "browser",
     target: ["firefox115"],
     outfile: path.join(buildDir, "bootstrap.js"),
+    define: {
+      __ZRT_STYLES_CSS__: JSON.stringify(stylesCss),
+    },
     banner: {
       js: `/* Reading Tabs v${pkg.version} - Built for Zotero 7 & 8 */`,
     },

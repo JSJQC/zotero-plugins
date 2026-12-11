@@ -24,6 +24,12 @@
   --zrt-not-read-border: rgba(100, 116, 139, 0.28);
   --zrt-not-read-dot: #64748b;
 
+  /* To Read (Blue) */
+  --zrt-to-read-fg: #1d4ed8;
+  --zrt-to-read-bg: rgba(59, 130, 246, 0.14);
+  --zrt-to-read-border: rgba(59, 130, 246, 0.34);
+  --zrt-to-read-dot: #3b82f6;
+
   /* Reading (Amber) */
   --zrt-reading-fg: #b45309;
   --zrt-reading-bg: rgba(245, 158, 11, 0.15);
@@ -35,6 +41,12 @@
   --zrt-read-bg: rgba(16, 185, 129, 0.15);
   --zrt-read-border: rgba(16, 185, 129, 0.34);
   --zrt-read-dot: #10b981;
+
+  /* Textbooks (Purple) */
+  --zrt-textbooks-fg: #6d28d9;
+  --zrt-textbooks-bg: rgba(139, 92, 246, 0.14);
+  --zrt-textbooks-border: rgba(139, 92, 246, 0.34);
+  --zrt-textbooks-dot: #8b5cf6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -56,6 +68,11 @@
     --zrt-not-read-border: rgba(148, 163, 184, 0.34);
     --zrt-not-read-dot: #94a3b8;
 
+    --zrt-to-read-fg: #60a5fa;
+    --zrt-to-read-bg: rgba(59, 130, 246, 0.19);
+    --zrt-to-read-border: rgba(59, 130, 246, 0.38);
+    --zrt-to-read-dot: #60a5fa;
+
     --zrt-reading-fg: #fbbf24;
     --zrt-reading-bg: rgba(245, 158, 11, 0.19);
     --zrt-reading-border: rgba(245, 158, 11, 0.38);
@@ -65,6 +82,11 @@
     --zrt-read-bg: rgba(16, 185, 129, 0.19);
     --zrt-read-border: rgba(16, 185, 129, 0.38);
     --zrt-read-dot: #34d399;
+
+    --zrt-textbooks-fg: #a78bfa;
+    --zrt-textbooks-bg: rgba(139, 92, 246, 0.19);
+    --zrt-textbooks-border: rgba(139, 92, 246, 0.38);
+    --zrt-textbooks-dot: #a78bfa;
   }
 }
 
@@ -86,6 +108,11 @@
   --zrt-not-read-border: rgba(148, 163, 184, 0.34);
   --zrt-not-read-dot: #94a3b8;
 
+  --zrt-to-read-fg: #60a5fa;
+  --zrt-to-read-bg: rgba(59, 130, 246, 0.19);
+  --zrt-to-read-border: rgba(59, 130, 246, 0.38);
+  --zrt-to-read-dot: #60a5fa;
+
   --zrt-reading-fg: #fbbf24;
   --zrt-reading-bg: rgba(245, 158, 11, 0.19);
   --zrt-reading-border: rgba(245, 158, 11, 0.38);
@@ -95,6 +122,11 @@
   --zrt-read-bg: rgba(16, 185, 129, 0.19);
   --zrt-read-border: rgba(16, 185, 129, 0.38);
   --zrt-read-dot: #34d399;
+
+  --zrt-textbooks-fg: #a78bfa;
+  --zrt-textbooks-bg: rgba(139, 92, 246, 0.19);
+  --zrt-textbooks-border: rgba(139, 92, 246, 0.38);
+  --zrt-textbooks-dot: #a78bfa;
 }
 
 /* ---------- Tab Bar Container ---------- */
@@ -171,12 +203,20 @@
   color: var(--zrt-not-read-dot);
 }
 
+.zrt-tab[data-tab="to-read"] .zrt-tab-icon {
+  color: var(--zrt-to-read-dot);
+}
+
 .zrt-tab[data-tab="reading"] .zrt-tab-icon {
   color: var(--zrt-reading-dot);
 }
 
 .zrt-tab[data-tab="read"] .zrt-tab-icon {
   color: var(--zrt-read-dot);
+}
+
+.zrt-tab[data-tab="textbooks"] .zrt-tab-icon {
+  color: var(--zrt-textbooks-dot);
 }
 
 .zrt-tab-label {
@@ -232,6 +272,17 @@
   background: rgba(100, 116, 139, 0.18);
 }
 
+.zrt-tab[data-tab="to-read"][aria-selected="true"] {
+  color: var(--zrt-to-read-fg);
+  background: var(--zrt-to-read-bg);
+  border-color: var(--zrt-to-read-border);
+}
+
+.zrt-tab[data-tab="to-read"][aria-selected="true"] .zrt-tab-count {
+  color: var(--zrt-to-read-fg);
+  background: rgba(59, 130, 246, 0.20);
+}
+
 .zrt-tab[data-tab="reading"][aria-selected="true"] {
   color: var(--zrt-reading-fg);
   background: var(--zrt-reading-bg);
@@ -252,6 +303,17 @@
 .zrt-tab[data-tab="read"][aria-selected="true"] .zrt-tab-count {
   color: var(--zrt-read-fg);
   background: rgba(16, 185, 129, 0.22);
+}
+
+.zrt-tab[data-tab="textbooks"][aria-selected="true"] {
+  color: var(--zrt-textbooks-fg);
+  background: var(--zrt-textbooks-bg);
+  border-color: var(--zrt-textbooks-border);
+}
+
+.zrt-tab[data-tab="textbooks"][aria-selected="true"] .zrt-tab-count {
+  color: var(--zrt-textbooks-fg);
+  background: rgba(139, 92, 246, 0.20);
 }
 
 /* ---------- Item List Status Badge Column ---------- */
@@ -308,6 +370,16 @@
   background: var(--zrt-not-read-dot);
 }
 
+.zrt-status-pill[data-status="to-read"] {
+  color: var(--zrt-to-read-fg);
+  background: var(--zrt-to-read-bg);
+  border-color: var(--zrt-to-read-border);
+}
+
+.zrt-status-pill[data-status="to-read"] .zrt-status-dot {
+  background: var(--zrt-to-read-dot);
+}
+
 .zrt-status-pill[data-status="reading"] {
   color: var(--zrt-reading-fg);
   background: var(--zrt-reading-bg);
@@ -326,6 +398,16 @@
 
 .zrt-status-pill[data-status="read"] .zrt-status-dot {
   background: var(--zrt-read-dot);
+}
+
+.zrt-status-pill[data-status="textbooks"] {
+  color: var(--zrt-textbooks-fg);
+  background: var(--zrt-textbooks-bg);
+  border-color: var(--zrt-textbooks-border);
+}
+
+.zrt-status-pill[data-status="textbooks"] .zrt-status-dot {
+  background: var(--zrt-textbooks-dot);
 }
 
 /* Keep badges legible when the Zotero virtualized row is highlighted/selected */

@@ -49,11 +49,18 @@ function createTabIcon(doc: Document, key: TabKey): SVGSVGElement {
   } else if (key === "not-read") {
     // Dashed circle icon
     addCircle("8", "8", "5.5", { "stroke-dasharray": "2.4 2.4" });
+  } else if (key === "to-read") {
+    // Bookmark icon
+    addPath("M4.25 2.75h7.5a.75.75 0 0 1 .75.75v9.75L8 10.5l-4.5 2.75V3.5a.75.75 0 0 1 .75-.75Z");
   } else if (key === "reading") {
     // Open book icon
     addPath("M8 4.25C6.8 3.25 5 2.9 2.5 3.1v8.7c2.5-.2 4.3.2 5.5 1.2");
     addPath("M8 4.25C9.2 3.25 11 2.9 13.5 3.1v8.7c-2.5-.2-4.3.2-5.5 1.2");
     addPath("M8 4.25V13");
+  } else if (key === "textbooks") {
+    // Closed book / textbook icon
+    addPath("M3.75 3.75A1.5 1.5 0 0 1 5.25 2.25h7v11.5h-7a1.5 1.5 0 0 1-1.5-1.5v-8.5Z");
+    addPath("M3.75 11.75a1.5 1.5 0 0 1 1.5-1.5h7");
   } else {
     // Check circle icon
     addCircle("8", "8", "5.5");
@@ -75,7 +82,14 @@ export class ReadingTabBar {
   private progressLabel: HTMLElement | null = null;
   private mountTimer: number | null = null;
   private activeTab: TabKey = "all";
-  private counts: StatusCounts = { all: 0, "not-read": 0, reading: 0, read: 0 };
+  private counts: StatusCounts = {
+    all: 0,
+    "not-read": 0,
+    "to-read": 0,
+    reading: 0,
+    read: 0,
+    textbooks: 0,
+  };
   private visible = true;
   private destroyed = false;
 
