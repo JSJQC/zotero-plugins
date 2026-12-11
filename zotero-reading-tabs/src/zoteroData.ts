@@ -1,5 +1,7 @@
 import { parseReadingStatus, writeReadingStatus } from "./statusStore.ts";
 import type {
+  QuickSearchMode,
+  QuickSearchQuery,
   ReadingStatus,
   TabKey,
   ZoteroCollection,
@@ -187,16 +189,32 @@ export async function getScopedRegularItems(
   return allItems.filter((item) => item && item.isRegularItem() && !item.deleted);
 }
 
+const QUICK_SEARCH_CONDITION_BY_MODE: Record<QuickSearchMode, string> = {
+  titleCreatorYear: "quicksearch-titleCreatorYear",
+  fields: "quicksearch-fields",
+  everything: "quicksearch-everything",
+};
+
 /**
  * Builds the `Zotero.Search` filter passed to `itemsView.setFilter(...)`.
  *
  * Important: In SQLite, `LIKE '%Read_Status: Read%'` also matches
  * `'Read_Status: Reading'`. To avoid prefix collisions:
+ * - `"to-read"`: `extra contains "Read_Status: To Read"`
  * - `"reading"`: `extra contains "Read_Status: Reading"`
  * - `"read"`: `extra contains "Read_Status: Read"` AND `extra doesNotContain "Read_Status: Reading"`
- * - `"not-read"`: `extra doesNotContain "Read_Status: Read"` (excludes both Read and Reading)
+ * - `"textbooks"`: `extra contains "Read_Status: Textbook"` (matches both Textbook and Textbooks)
+ * - `"not-read"`: excludes Read/Reading, To Read, and Textbook(s)
+ *
+ * When a Quick Search query is active, it is appended so Quick Search
+ * (`Title, Creator, Year`, `All Fields & Tags`, `Everything`) keeps working
+ * while a reading status tab is selected.
  */
-export function buildStatusSearch(tab: TabKey, libraryID: number): ZoteroSearch | null {
+export function buildStatusSearch(
+  tab: TabKey,
+  libraryID: number,
+  quickSearch?: QuickSearchQuery | null,
+): ZoteroSearch | null {
   if (tab === "all") {
     return null;
   }
@@ -210,18 +228,31 @@ export function buildStatusSearch(tab: TabKey, libraryID: number): ZoteroSearch 
   search.addCondition("itemType", "isNot", "note");
   search.addCondition("itemType", "isNot", "annotation");
 
-  if (tab === "reading") {
+  if (tab === "to-read") {
+    search.addCondition("extra", "contains", "Read_Status: To Read");
+  } else if (tab === "reading") {
     search.addCondition("extra", "contains", "Read_Status: Reading");
-    return search;
-  }
-
-  if (tab === "read") {
+  } else if (tab === "read") {
     search.addCondition("extra", "contains", "Read_Status: Read");
     search.addCondition("extra", "doesNotContain", "Read_Status: Reading");
-    return search;
+  } else if (tab === "textbooks") {
+    search.addCondition("extra", "contains", "Read_Status: Textbook");
+  } else {
+    // "not-read": excludes Read/Reading, To Read, and Textbook(s)
+    search.addCondition("extra", "doesNotContain", "Read_Status: Read");
+    search.addCondition("extra", "doesNotContain", "Read_Status: To Read");
+    search.addCondition("extra", "doesNotContain", "Read_Status: Textbook");
   }
 
-  // "not-read": excludes both "Read_Status: Read" and "Read_Status: Reading"
-  search.addCondition("extra", "doesNotContain", "Read_Status: Read");
+  if (quickSearch) {
+    const raw = quickSearch.text.trim();
+    const query = raw.startsWith('"') ? raw.slice(1).trim() : raw;
+    if (query.length > 0) {
+      const condition =
+        QUICK_SEARCH_CONDITION_BY_MODE[quickSearch.mode] ?? QUICK_SEARCH_CONDITION_BY_MODE.fields;
+      search.addCondition(condition, "contains", query);
+    }
+  }
+
   return search;
 }

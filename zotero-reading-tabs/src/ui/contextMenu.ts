@@ -17,13 +17,25 @@ const STATUS_MENU_ENTRIES: ReadonlyArray<{
   label: string;
 }> = [
   { status: "not-read", l10nID: "zrt-menu-not-read", label: STATUS_LABELS["not-read"] },
+  { status: "to-read", l10nID: "zrt-menu-to-read", label: STATUS_LABELS["to-read"] },
   { status: "reading", l10nID: "zrt-menu-reading", label: STATUS_LABELS.reading },
   { status: "read", l10nID: "zrt-menu-read", label: STATUS_LABELS.read },
+  { status: "textbooks", l10nID: "zrt-menu-textbooks", label: STATUS_LABELS.textbooks },
 ];
 
 function getRegularItemsFromContext(context?: ZoteroMenuContext): ZoteroItem[] {
-  const source = context?.items ?? Zotero.getActiveZoteroPane()?.getSelectedItems() ?? [];
-  return source.filter((item) => item && item.isRegularItem());
+  const raw =
+    context?.items && context.items.length > 0
+      ? context.items
+      : (Zotero.getActiveZoteroPane()?.getSelectedItems() ?? []);
+  const resolved: ZoteroItem[] = [];
+  for (const entry of raw) {
+    const item = typeof entry === "number" ? Zotero.Items.get(entry) : entry;
+    if (item && typeof item.isRegularItem === "function" && item.isRegularItem()) {
+      resolved.push(item);
+    }
+  }
+  return resolved;
 }
 
 function allItemsHaveStatus(items: ZoteroItem[], status: ReadingStatus): boolean {
@@ -54,53 +66,58 @@ export class ContextMenuController {
       // Ignore if not previously registered
     }
 
-    const result = Zotero.MenuManager.registerMenu({
-      menuID: MENU_ID,
-      pluginID: PLUGIN_ID,
-      target: "main/library/item",
-      menus: [
-        {
-          menuType: "separator",
-          onShowing: (_event, context) => {
-            const hasRegular = getRegularItemsFromContext(context).length > 0;
-            context.setVisible?.(hasRegular);
-          },
-        },
-        {
-          menuType: "submenu",
-          l10nID: "zrt-menu-parent",
-          label: "Reading Status",
-          onShowing: (_event, context) => {
-            const hasRegular = getRegularItemsFromContext(context).length > 0;
-            context.setVisible?.(hasRegular);
-          },
-          menus: STATUS_MENU_ENTRIES.map((entry) => ({
-            menuType: "menuitem" as const,
-            type: "radio" as const,
-            l10nID: entry.l10nID,
-            label: entry.label,
+    try {
+      const result = Zotero.MenuManager.registerMenu({
+        menuID: MENU_ID,
+        pluginID: PLUGIN_ID,
+        target: "main/library/item",
+        menus: [
+          {
+            menuType: "submenu",
+            l10nID: "zrt-menu-parent",
             onShowing: (_event, context) => {
-              const items = getRegularItemsFromContext(context);
-              context.setChecked?.(allItemsHaveStatus(items, entry.status));
+              const hasRegular = getRegularItemsFromContext(context).length > 0;
+              context.setVisible?.(hasRegular);
+              if (context.menuElem && !context.menuElem.getAttribute("label")) {
+                context.menuElem.setAttribute("label", "Reading Status");
+              }
             },
-            onCommand: (_event, context) => {
-              const items = getRegularItemsFromContext(context);
-              void this.applyStatus(items, entry.status);
-            },
-          })),
-        },
-      ],
-    });
+            menus: STATUS_MENU_ENTRIES.map((entry) => ({
+              menuType: "menuitem" as const,
+              l10nID: entry.l10nID,
+              onShowing: (_event, context) => {
+                const items = getRegularItemsFromContext(context);
+                const checked = allItemsHaveStatus(items, entry.status);
+                context.setChecked?.(checked);
+                if (context.menuElem) {
+                  context.menuElem.removeAttribute("data-l10n-id");
+                  context.menuElem.setAttribute(
+                    "label",
+                    checked ? `✓ ${entry.label}` : entry.label,
+                  );
+                }
+              },
+              onCommand: (_event, context) => {
+                const items = getRegularItemsFromContext(context);
+                void this.applyStatus(items, entry.status);
+              },
+            })),
+          },
+        ],
+      });
 
-    if (typeof result === "string" && result.length > 0) {
-      this.registeredMenuID = result;
-    } else if (result !== false) {
-      this.registeredMenuID = MENU_ID;
+      if (typeof result === "string" && result.length > 0) {
+        this.registeredMenuID = result;
+      } else if (result !== false) {
+        this.registeredMenuID = MENU_ID;
+      }
+    } catch (err) {
+      Zotero.logError(err);
     }
   }
 
   /**
-   * Fallback for early Zotero 7.0 builds that predate `Zotero.MenuManager`.
+   * Fallback for early Zotero 7.0 builds (or if `Zotero.MenuManager.registerMenu` failed).
    * Always cleans up any stale fallback DOM nodes left over from earlier versions.
    */
   public attachWindowFallback(win: ZoteroWindow): void {
@@ -108,7 +125,7 @@ export class ContextMenuController {
     doc.getElementById(FALLBACK_SEP_ID)?.remove();
     doc.getElementById(FALLBACK_MENU_ID)?.remove();
 
-    if (typeof Zotero.MenuManager?.registerMenu === "function" || this.fallbackCleanups.has(win)) {
+    if (this.registeredMenuID || this.fallbackCleanups.has(win)) {
       return;
     }
 

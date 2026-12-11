@@ -156,6 +156,12 @@ describe("buildStatusSearch (SQLite prefix-collision & child-item safeguard)", (
       ["itemType", "isNot", "annotation"],
     ];
 
+    const toRead = buildStatusSearch("to-read", 1) as unknown as FakeSearch;
+    assert.deepEqual(toRead.conditions, [
+      ...baseExclusions,
+      ["extra", "contains", "Read_Status: To Read"],
+    ]);
+
     const reading = buildStatusSearch("reading", 1) as unknown as FakeSearch;
     assert.deepEqual(reading.conditions, [
       ...baseExclusions,
@@ -169,10 +175,47 @@ describe("buildStatusSearch (SQLite prefix-collision & child-item safeguard)", (
       ["extra", "doesNotContain", "Read_Status: Reading"],
     ]);
 
+    const textbooks = buildStatusSearch("textbooks", 1) as unknown as FakeSearch;
+    assert.deepEqual(textbooks.conditions, [
+      ...baseExclusions,
+      ["extra", "contains", "Read_Status: Textbook"],
+    ]);
+
     const notRead = buildStatusSearch("not-read", 1) as unknown as FakeSearch;
     assert.deepEqual(notRead.conditions, [
       ...baseExclusions,
       ["extra", "doesNotContain", "Read_Status: Read"],
+      ["extra", "doesNotContain", "Read_Status: To Read"],
+      ["extra", "doesNotContain", "Read_Status: Textbook"],
+    ]);
+
+    const fieldsSearch = buildStatusSearch("to-read", 1, {
+      text: "quantum",
+      mode: "fields",
+    }) as unknown as FakeSearch;
+    assert.deepEqual(fieldsSearch.conditions, [
+      ...baseExclusions,
+      ["extra", "contains", "Read_Status: To Read"],
+      ["quicksearch-fields", "contains", "quantum"],
+    ]);
+
+    const quotedEverythingSearch = buildStatusSearch("textbooks", 1, {
+      text: '  "linear algebra  ',
+      mode: "everything",
+    }) as unknown as FakeSearch;
+    assert.deepEqual(quotedEverythingSearch.conditions, [
+      ...baseExclusions,
+      ["extra", "contains", "Read_Status: Textbook"],
+      ["quicksearch-everything", "contains", "linear algebra"],
+    ]);
+
+    const blankQuickSearch = buildStatusSearch("reading", 1, {
+      text: "   ",
+      mode: "titleCreatorYear",
+    }) as unknown as FakeSearch;
+    assert.deepEqual(blankQuickSearch.conditions, [
+      ...baseExclusions,
+      ["extra", "contains", "Read_Status: Reading"],
     ]);
   });
 });

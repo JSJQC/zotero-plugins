@@ -1,12 +1,21 @@
-export type ReadingStatus = "not-read" | "reading" | "read";
+export type ReadingStatus = "not-read" | "to-read" | "reading" | "read" | "textbooks";
 
 export type TabKey = "all" | ReadingStatus;
+
+export type QuickSearchMode = "titleCreatorYear" | "fields" | "everything";
+
+export interface QuickSearchQuery {
+  text: string;
+  mode: QuickSearchMode;
+}
 
 export interface StatusCounts {
   all: number;
   "not-read": number;
+  "to-read": number;
   reading: number;
   read: number;
+  textbooks: number;
 }
 
 export interface ReadingProgress {
@@ -32,15 +41,19 @@ export const FTL_FILENAME = "zotero-reading-tabs.ftl";
 
 export const STATUS_LABELS: Record<ReadingStatus, string> = {
   "not-read": "Not read",
+  "to-read": "To Read",
   reading: "Reading",
   read: "Read",
+  textbooks: "Textbook",
 };
 
 export const TAB_DEFINITIONS: readonly TabDefinition[] = [
   { key: "all", label: "All", l10nId: "zrt-tab-all" },
   { key: "not-read", label: "Not read", l10nId: "zrt-tab-not-read" },
+  { key: "to-read", label: "To Read", l10nId: "zrt-tab-to-read" },
   { key: "reading", label: "Reading", l10nId: "zrt-tab-reading" },
   { key: "read", label: "Read", l10nId: "zrt-tab-read" },
+  { key: "textbooks", label: "Textbooks", l10nId: "zrt-tab-textbooks" },
 ] as const;
 
 /* ==========================================================================
@@ -149,7 +162,7 @@ export interface ZoteroColumnOptions {
 }
 
 export interface ZoteroMenuContext {
-  items?: ZoteroItem[];
+  items?: Array<ZoteroItem | number>;
   setVisible?: (visible: boolean) => void;
   setEnabled?: (enabled: boolean) => void;
   setChecked?: (checked: boolean) => void;
@@ -160,7 +173,6 @@ export interface ZoteroMenuItemConfig {
   menuType: "menuitem" | "submenu" | "separator";
   l10nID?: string;
   label?: string;
-  type?: "checkbox" | "radio";
   menus?: ZoteroMenuItemConfig[];
   onShowing?: (event: Event, context: ZoteroMenuContext) => void;
   onCommand?: (event: Event, context: ZoteroMenuContext) => void;
@@ -243,11 +255,29 @@ export interface ZoteroGlobal {
   getMainWindows(): ZoteroWindow[];
 }
 
+export interface L10nFileSourceConstructor {
+  new (
+    name: string,
+    metasource: string,
+    locales: string[],
+    prePath: string,
+  ): unknown;
+}
+
+export interface L10nRegistryGlobal {
+  getInstance(): {
+    registerSources(sources: unknown[]): void;
+    removeSources(names: string[]): void;
+  };
+}
+
 export interface ZoteroWindow extends Window {
   ZoteroPane?: ZoteroPane;
   MozXULElement?: {
     insertFTLIfNeeded(filename: string): void;
   };
+  L10nRegistry?: L10nRegistryGlobal;
+  L10nFileSource?: L10nFileSourceConstructor;
 }
 
 export interface ChromeRegistrationHandle {
@@ -275,4 +305,10 @@ declare global {
     classes: Record<string, { getService(iface: unknown): unknown }>;
     interfaces: Record<string, unknown>;
   };
+  // eslint-disable-next-line no-var
+  var L10nRegistry: L10nRegistryGlobal | undefined;
+  // eslint-disable-next-line no-var
+  var L10nFileSource: L10nFileSourceConstructor | undefined;
+  // eslint-disable-next-line no-var
+  var __ZRT_STYLES_CSS__: string | undefined;
 }

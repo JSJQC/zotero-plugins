@@ -51,6 +51,14 @@ const READER_PILL_CSS = `
 .zrt-reader-pill[data-status="not-read"] .zrt-reader-pill-dot {
   background: #64748b;
 }
+.zrt-reader-pill[data-status="to-read"] {
+  color: #1d4ed8;
+  background: rgba(59, 130, 246, 0.15);
+  border-color: rgba(59, 130, 246, 0.36);
+}
+.zrt-reader-pill[data-status="to-read"] .zrt-reader-pill-dot {
+  background: #3b82f6;
+}
 .zrt-reader-pill[data-status="reading"] {
   color: #b45309;
   background: rgba(245, 158, 11, 0.16);
@@ -67,6 +75,14 @@ const READER_PILL_CSS = `
 .zrt-reader-pill[data-status="read"] .zrt-reader-pill-dot {
   background: #10b981;
 }
+.zrt-reader-pill[data-status="textbooks"] {
+  color: #6d28d9;
+  background: rgba(139, 92, 246, 0.15);
+  border-color: rgba(139, 92, 246, 0.36);
+}
+.zrt-reader-pill[data-status="textbooks"] .zrt-reader-pill-dot {
+  background: #8b5cf6;
+}
 @media (prefers-color-scheme: dark) {
   .zrt-reader-pill[data-status="not-read"] {
     color: #cbd5e1;
@@ -75,6 +91,14 @@ const READER_PILL_CSS = `
   }
   .zrt-reader-pill[data-status="not-read"] .zrt-reader-pill-dot {
     background: #94a3b8;
+  }
+  .zrt-reader-pill[data-status="to-read"] {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.20);
+    border-color: rgba(59, 130, 246, 0.40);
+  }
+  .zrt-reader-pill[data-status="to-read"] .zrt-reader-pill-dot {
+    background: #60a5fa;
   }
   .zrt-reader-pill[data-status="reading"] {
     color: #fbbf24;
@@ -92,6 +116,14 @@ const READER_PILL_CSS = `
   .zrt-reader-pill[data-status="read"] .zrt-reader-pill-dot {
     background: #34d399;
   }
+  .zrt-reader-pill[data-status="textbooks"] {
+    color: #a78bfa;
+    background: rgba(139, 92, 246, 0.20);
+    border-color: rgba(139, 92, 246, 0.40);
+  }
+  .zrt-reader-pill[data-status="textbooks"] .zrt-reader-pill-dot {
+    background: #a78bfa;
+  }
 }
 :root[data-color-scheme="dark"] .zrt-reader-pill[data-status="not-read"],
 .dark .zrt-reader-pill[data-status="not-read"] {
@@ -102,6 +134,16 @@ const READER_PILL_CSS = `
 :root[data-color-scheme="dark"] .zrt-reader-pill[data-status="not-read"] .zrt-reader-pill-dot,
 .dark .zrt-reader-pill[data-status="not-read"] .zrt-reader-pill-dot {
   background: #94a3b8;
+}
+:root[data-color-scheme="dark"] .zrt-reader-pill[data-status="to-read"],
+.dark .zrt-reader-pill[data-status="to-read"] {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.20);
+  border-color: rgba(59, 130, 246, 0.40);
+}
+:root[data-color-scheme="dark"] .zrt-reader-pill[data-status="to-read"] .zrt-reader-pill-dot,
+.dark .zrt-reader-pill[data-status="to-read"] .zrt-reader-pill-dot {
+  background: #60a5fa;
 }
 :root[data-color-scheme="dark"] .zrt-reader-pill[data-status="reading"],
 .dark .zrt-reader-pill[data-status="reading"] {
@@ -122,6 +164,16 @@ const READER_PILL_CSS = `
 :root[data-color-scheme="dark"] .zrt-reader-pill[data-status="read"] .zrt-reader-pill-dot,
 .dark .zrt-reader-pill[data-status="read"] .zrt-reader-pill-dot {
   background: #34d399;
+}
+:root[data-color-scheme="dark"] .zrt-reader-pill[data-status="textbooks"],
+.dark .zrt-reader-pill[data-status="textbooks"] {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.20);
+  border-color: rgba(139, 92, 246, 0.40);
+}
+:root[data-color-scheme="dark"] .zrt-reader-pill[data-status="textbooks"] .zrt-reader-pill-dot,
+.dark .zrt-reader-pill[data-status="textbooks"] .zrt-reader-pill-dot {
+  background: #a78bfa;
 }
 `;
 
@@ -187,13 +239,23 @@ export class ReaderToolbarController {
 
       this.ensureReaderStyles(doc);
 
-      // Remove any previous pill inside this reader document before re-rendering
-      doc.getElementById(READER_PILL_ID)?.remove();
+      const parentItemId = parentItem.id;
+      const existing = doc.getElementById(READER_PILL_ID) as HTMLButtonElement | null;
+      if (existing && existing.isConnected && existing.dataset.itemId === String(parentItemId)) {
+        const existingLabel = existing.querySelector(".zrt-reader-pill-label") as HTMLSpanElement | null;
+        if (existingLabel) {
+          applyPillState(existing, existingLabel, getItemReadingStatus(parentItem));
+          this.trackPill(parentItemId, { btn: existing, labelEl: existingLabel, doc });
+          return;
+        }
+      }
+      existing?.remove();
 
       const btn = doc.createElement("button") as HTMLButtonElement;
       btn.id = READER_PILL_ID;
       btn.type = "button";
       btn.className = "zrt-reader-pill";
+      btn.dataset.itemId = String(parentItemId);
 
       const dot = doc.createElement("span") as HTMLSpanElement;
       dot.className = "zrt-reader-pill-dot";
@@ -206,7 +268,17 @@ export class ReaderToolbarController {
 
       applyPillState(btn, labelEl, getItemReadingStatus(parentItem));
 
-      const parentItemId = parentItem.id;
+      // Keep focus in the reader canvas so the first single-click isn't swallowed by a focus/toolbar refresh
+      btn.addEventListener("mousedown", (mouseEvent) => {
+        mouseEvent.preventDefault();
+        mouseEvent.stopPropagation();
+      });
+
+      btn.addEventListener("dblclick", (dblEvent) => {
+        dblEvent.preventDefault();
+        dblEvent.stopPropagation();
+      });
+
       btn.addEventListener("click", (clickEvent) => {
         clickEvent.preventDefault();
         clickEvent.stopPropagation();

@@ -5,26 +5,34 @@ export const EXTRA_STATUS_KEY = "Read_Status";
 const STATUS_LINE_REGEX = /^\s*Read_Status\s*:\s*(.*?)\s*$/i;
 
 const EXTRA_VALUE_BY_STATUS: Record<Exclude<ReadingStatus, "not-read">, string> = {
+  "to-read": "To Read",
   reading: "Reading",
   read: "Read",
+  textbooks: "Textbook",
 };
 
 const CYCLE_NEXT: Record<ReadingStatus, ReadingStatus> = {
-  "not-read": "reading",
+  "not-read": "to-read",
+  "to-read": "reading",
   reading: "read",
   read: "not-read",
+  textbooks: "not-read",
 };
 
 const SORT_KEY_BY_STATUS: Record<ReadingStatus, string> = {
   "not-read": "0_not-read",
-  reading: "1_reading",
-  read: "2_read",
+  "to-read": "1_to-read",
+  reading: "2_reading",
+  read: "3_read",
+  textbooks: "4_textbooks",
 };
 
 const STATUS_BY_SORT_KEY: Record<string, ReadingStatus> = {
   "0_not-read": "not-read",
-  "1_reading": "reading",
-  "2_read": "read",
+  "1_to-read": "to-read",
+  "2_reading": "reading",
+  "3_read": "read",
+  "4_textbooks": "textbooks",
 };
 
 /**
@@ -46,10 +54,14 @@ export function parseReadingStatus(extra: string | null | undefined): ReadingSta
     }
 
     const rawValue = (match[1] ?? "").trim().toLowerCase();
-    if (rawValue === "reading") {
+    if (rawValue === "to read" || rawValue === "to-read") {
+      resolved = "to-read";
+    } else if (rawValue === "reading") {
       resolved = "reading";
     } else if (rawValue === "read") {
       resolved = "read";
+    } else if (rawValue === "textbook" || rawValue === "textbooks") {
+      resolved = "textbooks";
     } else {
       resolved = "not-read";
     }
@@ -117,7 +129,8 @@ export function writeReadingStatus(
 }
 
 /**
- * Cycles status in order: Not read -> Reading -> Read -> Not read.
+ * Cycles reading progression: Not read -> To Read -> Reading -> Read -> Not read.
+ * Textbooks resets to Not read when clicked.
  */
 export function cycleReadingStatus(current: ReadingStatus): ReadingStatus {
   return CYCLE_NEXT[current];
@@ -154,8 +167,10 @@ export function computeStatusCounts(
   const counts: StatusCounts = {
     all: 0,
     "not-read": 0,
+    "to-read": 0,
     reading: 0,
     read: 0,
+    textbooks: 0,
   };
 
   for (const item of items) {
@@ -192,7 +207,7 @@ export function computeReadingProgress(counts: StatusCounts): ReadingProgress {
     Math.max(0, (counts.reading / total) * 100),
   );
   const displayPercent = Math.round(readPercent);
-  const tooltip = `${counts.read} read · ${counts.reading} reading · ${counts["not-read"]} not read`;
+  const tooltip = `${counts.read} read · ${counts.reading} reading · ${counts["to-read"]} to read · ${counts["not-read"]} not read · ${counts.textbooks} textbooks`;
 
   return {
     readPercent,

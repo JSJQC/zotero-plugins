@@ -2,51 +2,66 @@
 
 ## 1. Using the Reading Status Tabs
 
-Right above your Zotero item list, you'll see four soft-tinted pill tabs:
+Right above your Zotero item list, you'll see six soft-tinted pill tabs:
 
-- **All** — Every paper in the current view
-- **Not read** *(slate)* — Papers without a reading status (the default for your existing library)
-- **Reading** *(amber)* — Papers currently in progress
-- **Read** *(emerald)* — Finished papers
+- **All** — Every item in the current view
+- **Not read** *(slate)* — Items without a reading status (the default for your existing library)
+- **To Read** *(blue)* — Queued items you plan to read next
+- **Reading** *(amber)* — Items currently in progress
+- **Read** *(emerald)* — Finished items
+- **Textbooks** *(purple)* — Textbooks and reference books kept separate from your paper queue
 
 ### Helpful Tab Behaviors
-- **Live Collection Counts & Progress Bar**: Badge numbers count regular items (journal articles, books, conference papers, etc.) in your current Library, Collection, Saved Search, or Unfiled view—excluding child PDF attachments and standalone notes. On the right end of the bar, a subtle two-segment progress bar (**emerald** for *Read*, **amber** for *Reading*) and `% read` label show how far through the current folder you are (hover for the exact breakdown).
-- **Sticky Across Folders**: If you click **Reading** and then click through different Collections in the left sidebar, the **Reading** tab stays active so you can quickly check active papers per project.
+- **Live Collection Counts & Progress Bar**: Badge numbers count regular items (journal articles, books, conference papers, etc.) in your current Library, Collection, Saved Search, or Unfiled view—excluding child PDF attachments and standalone notes. On the right end of the bar, a subtle two-segment progress bar (**emerald** for *Read*, **amber** for *Reading*) and `% read` label show how far through the current folder you are (hover for the full breakdown across all statuses).
+- **Sticky Across Folders**: If you click **Reading** (or **Textbooks**) and then click through different Collections in the left sidebar, that tab stays active so you can quickly check matching items per project.
 - **Zotero 10 Multi-Collection Support**: Hold `Ctrl` (Windows/Linux) or `Cmd` (macOS) to select multiple collections at once—counts automatically reflect the deduplicated union across all selected folders.
 - **Auto-Hide in Special Views**: The tab bar hides automatically in **Trash**, **RSS Feeds**, and **Duplicate Items**.
 - **Keyboard Navigation**: When a tab is focused, press `←` / `→`, `Home`, or `End` to move between tabs.
 
 ---
 
-## 2. Changing a Paper's Reading Status
+## 2. Changing an Item's Reading Status
 
-All status updates are **strictly manual** (opening a PDF never changes your status unexpectedly). You have two fast ways to update papers:
+All status updates are **strictly manual** (opening a PDF never changes your status unexpectedly). You have three ways to update items:
 
 ### Option A: One-Click Cycling in the Item List (`Status` Column)
 1. If you don't see the **Status** column yet, **right-click any column header** (such as *Title* or *Creator*) and check **Status**.
-2. **Click the colored pill** on any row to cycle it instantly:
-   `Not read → Reading → Read → Not read`
-3. Click the **Status** column header to sort papers in reading order (*Not read*, *Reading*, *Read*).
+2. **Click the colored pill** on any row to cycle through your reading workflow:
+   `Not read → To Read → Reading → Read → Not read`
+   *(To keep normal paper cycling fast, **Textbook** is intentionally excluded from the click-cycle—assign it via the right-click menu below. Clicking an existing **Textbook** pill resets it to **Not read**.)*
+3. Click the **Status** column header to sort items in order (*Not read*, *To Read*, *Reading*, *Read*, *Textbook*).
 
-### Option B: Bulk Updates via Right-Click Menu
-1. Select one or more papers (`Ctrl`-click or `Shift`-click).
-2. **Right-click** → **Reading Status** → choose **Not read**, **Reading**, or **Read**.
-3. A checkmark indicates when all currently selected papers share that status.
+### Option B: Bulk Updates via Right-Click Menu (Required for Textbooks)
+1. Select one or more items (`Ctrl`-click or `Shift`-click).
+2. **Right-click** → **Reading Status** → choose **Not read**, **To Read**, **Reading**, **Read**, or **Textbook**.
+3. A checkmark indicates when all currently selected items share that status.
 
 ### Option C: Inside the PDF Reader Toolbar
-When reading a paper in Zotero's built-in PDF/EPUB Reader tab, a compact colored status pill appears in the reader toolbar. Click it anytime to cycle `Not read → Reading → Read → Not read` without leaving the paper—your Library tabs, counts, and progress bar stay synced automatically in both directions.
+When reading an item in Zotero's built-in PDF/EPUB Reader tab, a compact colored status pill appears in the reader toolbar. Click it anytime to cycle `Not read → To Read → Reading → Read → Not read` without leaving the paper—your Library tabs, counts, and progress bar stay synced automatically in both directions.
 
 ---
 
-## 3. How Statuses Are Stored & Synced
+## 3. Setting Up the Textbooks Tab
 
-- Statuses are saved in each paper's **Extra** field as `Read_Status: Reading` or `Read_Status: Read` (all other lines in **Extra**—such as DOIs, arXiv IDs, or BibTeX citation keys—are preserved untouched).
-- Setting a paper back to **Not read** cleanly removes the `Read_Status:` line so unread items have zero metadata clutter.
+Because **Textbook** is not part of the one-click status cycle, items won't appear under **Textbooks** until you mark them. To set up your textbooks in a few seconds:
+
+1. In Zotero, navigate to your Library or a Collection and select the textbooks you want to group (tip: sort by the **Item Type** column or search for your books, then `Ctrl`-click or `Shift`-click to select them all at once).
+2. **Right-click** the selected items → **Reading Status** → **Textbook**.
+3. Each selected item immediately gets a purple **Textbook** pill and appears under the **Textbooks** tab (and is removed from **Not read**).
+
+You can also mark an item manually at any time by adding `Read_Status: Textbook` (or `Read_Status: Textbooks`) on its own line in Zotero's **Extra** field.
+
+---
+
+## 4. How Statuses Are Stored & Synced
+
+- Statuses are saved in each item's **Extra** field as `Read_Status: To Read`, `Read_Status: Reading`, `Read_Status: Read`, or `Read_Status: Textbook` (all other lines in **Extra**—such as DOIs, arXiv IDs, or BibTeX citation keys—are preserved untouched).
+- Setting an item back to **Not read** cleanly removes the `Read_Status:` line so unread items have zero metadata clutter.
 - Because **Extra** is a native Zotero field, your reading statuses **sync automatically via Zotero Sync** across all devices without adding clutter to your Tags pane, and remain compatible with *Zotero Reading List*.
 
 ---
 
-## 4. Customizing Colors, Labels & Rebuilding
+## 5. Customizing Colors, Labels & Rebuilding
 
 Want to tweak the look later?
 
