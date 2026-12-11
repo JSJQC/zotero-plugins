@@ -23,8 +23,10 @@ npm run build       # Bundle bootstrap.js and build dist/zotero-reading-tabs.xpi
 
 ## Installing in Zotero 7–10
 
-1. Run `npm run build` (already built at `dist/zotero-reading-tabs.xpi`).
+1. Run `npm install` and `npm run build` to generate `dist/zotero-reading-tabs.xpi`.
 2. Open Zotero → **Tools → Plugins** (or **Add-ons**).
 3. Click the gear icon (⚙) in the top right → **Install Plugin From File…**
 4. Select `dist/zotero-reading-tabs.xpi`.
 5. To display the clickable status badges in your item list, right-click the item list column header and enable **Status** if it isn't shown by default.
+
+For detailed usage and customization tips, see [USAGE.md](./USAGE.md).

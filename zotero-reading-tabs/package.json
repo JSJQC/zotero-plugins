@@ -3,6 +3,13 @@
   "version": "0.2.0",
   "private": true,
   "description": "Custom Zotero 7–10 plugin adding attractive All, Not read, Reading, and Read tabs above your item list.",
+  "author": "Siney Jones",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JSJQC/zotero-plugins.git",
+    "directory": "zotero-reading-tabs"
+  },
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
